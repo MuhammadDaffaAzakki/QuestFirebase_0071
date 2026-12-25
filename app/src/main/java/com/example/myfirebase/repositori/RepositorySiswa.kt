@@ -20,7 +20,7 @@ class FirebaseRepositorySiswa : RepositorySiswa {
         return try {
             collection.get().await().documents.map { doc ->
                 Siswa(
-                    id = doc.getLong("id") ?: 0,
+                    id = doc.getLong("id")?.toLong() ?: 0,
                     nama = doc.getString("nama") ?: "",
                     alamat = doc.getString("alamat") ?: "",
                     telpon = doc.getString("telpon") ?: ""
@@ -32,19 +32,14 @@ class FirebaseRepositorySiswa : RepositorySiswa {
     }
 
     override suspend fun postDataSiswa(siswa: Siswa) {
-        try {
-            val docRef = if (siswa.id == 0L) collection.document() else collection.document(siswa.id.toString())
-            val data = hashMapOf(
-                "id" to (siswa.id.takeIf { it != 0L } ?: docRef.id.hashCode().toLong()),
-                "nama" to siswa.nama,
-                "alamat" to siswa.alamat,
-                "telpon" to siswa.telpon
-            )
-            docRef.set(data).await()
-        } catch (e: Exception) {
-            println("Gagal post data siswa: ${e.message}")
-            throw e
-        }
+        val docRef = if (siswa.id == 0L) collection.document() else collection.document(siswa.id.toString())
+        val data = hashMapOf(
+            "id" to (siswa.id.takeIf { it != 0L } ?: docRef.id.hashCode()),
+            "nama" to siswa.nama,
+            "alamat" to siswa.alamat,
+            "telpon" to siswa.telpon
+        )
+        docRef.set(data).await()
     }
 
     override suspend fun getSatuSiswa(id: Long): Siswa? {
@@ -52,7 +47,7 @@ class FirebaseRepositorySiswa : RepositorySiswa {
             val query = collection.whereEqualTo("id", id).get().await()
             query.documents.firstOrNull()?.let { doc ->
                 Siswa(
-                    id = doc.getLong("id") ?: 0,
+                    id = doc.getLong("id")?.toLong() ?: 0,
                     nama = doc.getString("nama") ?: "",
                     alamat = doc.getString("alamat") ?: "",
                     telpon = doc.getString("telpon") ?: ""
@@ -83,3 +78,4 @@ class FirebaseRepositorySiswa : RepositorySiswa {
         collection.document(docId).delete().await()
     }
 }
+
