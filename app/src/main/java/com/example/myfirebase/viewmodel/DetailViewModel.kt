@@ -44,4 +44,11 @@ class DetailViewModel(
         }
     }
 
-
+    suspend fun hapusSatuSiswa() {
+        try {
+            repositorySiswa.hapusSatuSiswa(idSiswa)
+        } catch (e: Exception) {
+            println("Gagal hapus siswa: ${e.message}")
+        }
+    }
+}
